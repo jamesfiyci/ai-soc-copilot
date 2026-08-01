@@ -26,10 +26,10 @@ export const milestones = [
   { number: "07", name: "Harden and release", decision: "Make the demo safe to share", proof: "No credentials, CSP, tests and zero production advisories" },
 ] as const;
 
-export const questions = [
-  { q: "Why not let the LLM score the alert?", a: "Security thresholds need repeatability, calibration and regression testing. Deterministic policy owns the authoritative decision; the model improves synthesis and communication." },
-  { q: "How do you prevent prompt injection?", a: "Telemetry is explicitly untrusted, instructions are separated, evidence IDs are allowlisted, outputs are structured, invariants are revalidated and the model has no action authority." },
-  { q: "How would you deploy this at a company?", a: "Move from synthetic practice to one narrow read-only pilot: one detector, one account, approved redacted data and recommendation-only output. Measure analyst agreement and failures before production." },
-  { q: "What happens when the model fails?", a: "The deterministic pipeline still returns evidence, factors, classification and a local summary. Provider, refusal, parse or grounding failures are recorded as fallback mode." },
-  { q: "What remains before production?", a: "Representative analyst-adjudicated calibration, enterprise identity, ticketing, monitoring, data governance, immutable audit, formal rollback drills and authorized live integration tests." },
+export const designDecisions = [
+  { title: "Deterministic policy owns the risk decision", detail: "Security thresholds need repeatability, calibration and regression testing. Deterministic policy owns the authoritative score and classification; the model improves synthesis and communication." },
+  { title: "Prompt injection is treated as hostile data", detail: "Telemetry is explicitly untrusted, instructions are separated, evidence IDs are allowlisted, outputs are structured, invariants are revalidated and the model has no action authority." },
+  { title: "Deployment begins with a narrow read-only pilot", detail: "The next step is one detector, one account, approved redacted data and recommendation-only output. Analyst agreement and failure modes must be measured before broader use." },
+  { title: "Model failure does not stop deterministic triage", detail: "The pipeline still returns evidence, factors, classification and a local summary. Provider, refusal, parse or grounding failures are recorded as fallback mode." },
+  { title: "Production readiness requires additional controls", detail: "Representative analyst-adjudicated calibration, enterprise identity, ticketing, monitoring, data governance, immutable audit, formal rollback drills and authorized live integration tests remain required." },
 ] as const;

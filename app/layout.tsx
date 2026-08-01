@@ -11,14 +11,14 @@ export async function generateMetadata(): Promise<Metadata> {
   const host = requestHeaders.get("host") ?? "localhost:3000";
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const metadataBase = new URL(`${protocol}://${host}`);
-  const title = "AI SOC Copilot — Security Engineering Case Study";
-  const description = "A public-safe guided demonstration of evidence-grounded cloud triage, governed AI and human approval.";
+  const title = "AI SOC Copilot — Security Engineering Project";
+  const description = "An interactive technical demonstration of evidence-grounded cloud triage, governed AI and human approval.";
   return {
     metadataBase,
     title,
     description,
     icons: { icon: "/favicon.svg" },
-    openGraph: { title, description, type: "website", images: [{ url: "/og.png", width: 1536, height: 1024, alt: "AI SOC Copilot public portfolio case study" }] },
+    openGraph: { title, description, type: "website", images: [{ url: "/og.png", width: 1536, height: 1024, alt: "AI SOC Copilot security engineering project" }] },
     twitter: { card: "summary_large_image", title, description, images: ["/og.png"] },
   };
 }

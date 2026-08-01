@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { milestones, questions, scenarios, stages } from "./content";
+import { designDecisions, milestones, scenarios, stages } from "./content";
 
 export default function Home() {
   const [scenarioIndex, setScenarioIndex] = useState(0);
@@ -13,15 +13,15 @@ export default function Home() {
     <main>
       <header className="site-header">
         <a className="identity" href="#top"><span>SC</span><div><strong>AI SOC Copilot</strong><small>Security engineering case study</small></div></a>
-        <nav aria-label="Portfolio navigation">
-          <a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#build">Build</a><a href="#evaluation">Evidence</a><a href="#interview">Interview</a>
+        <nav aria-label="Project navigation">
+          <a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#build">Build</a><a href="#evaluation">Evidence</a><a href="#documentation">Documentation</a>
         </nav>
         <a className="header-cta" href="#demo">Run the case</a>
       </header>
 
       <section className="hero" id="top">
         <div className="hero-copy">
-          <div className="eyebrow">AI SECURITY PORTFOLIO · SYNTHETIC DEMONSTRATION</div>
+          <div className="eyebrow">AI SECURITY ENGINEERING · SYNTHETIC DEMONSTRATION</div>
           <h1>I built an AI SOC copilot that explains the evidence—<em>without owning the decision.</em></h1>
           <p>A security-first cloud triage system combining deterministic policy, evidence provenance, MITRE ATT&amp;CK mapping, governed AI synthesis and human approval.</p>
           <div className="hero-actions"><a className="button primary" href="#demo">Launch guided investigation</a><a className="button" href="#architecture">See the trust boundaries</a></div>
@@ -90,13 +90,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section interview-section" id="interview">
-        <div className="section-heading"><div><span>05 · INTERVIEW HANDOFF</span><h2>What I would say in the room</h2></div><p>A concise explanation of the engineering choices, evidence and real-company path.</p></div>
-        <div className="interview-grid"><article className="project-story"><span>90-SECOND PROJECT STORY</span><p>“I built an AI-assisted SOC copilot that turns a cloud alert into an evidence-backed recommendation. I began with synthetic data so I could design and test the controls before requesting credentials. A validation and correlation layer preserves evidence provenance, then deterministic policy owns scoring, ATT&amp;CK mapping and action qualification. The optional LLM only synthesizes the fixed decision and is constrained by structured output plus application validation. Any failure falls back locally. Containment remains proposal-only unless a separate executor receives recent human approval and independently validates scope and rollback. I measured the system on 25 labeled synthetic cases, kept the known miss visible and designed the next step as a narrow read-only company pilot.”</p></article><div className="question-bank">{questions.map((item, index) => <details key={item.q} open={index === 0}><summary><span>{String(index + 1).padStart(2, "0")}</span>{item.q}</summary><p>{item.a}</p></details>)}</div></div>
+      <section className="section documentation-section" id="documentation">
+        <div className="section-heading"><div><span>05 · PROJECT DOCUMENTATION</span><h2>Design decisions and operating boundaries</h2></div><p>The core rationale behind the system, its safety properties and the path from controlled lab to authorized deployment.</p></div>
+        <div className="documentation-grid"><article className="project-overview"><span>SYSTEM DESIGN SUMMARY</span><p>This project turns a cloud alert into an evidence-backed recommendation. Synthetic data made it possible to design and test controls before introducing credentials. Validation and correlation preserve evidence provenance, while deterministic policy owns scoring, ATT&amp;CK mapping and action qualification. The optional LLM only synthesizes the fixed decision and is constrained by structured output plus application validation. Any failure falls back locally. Containment remains proposal-only unless a separate executor receives recent human approval and independently validates scope and rollback.</p></article><div className="decision-bank">{designDecisions.map((item, index) => <details key={item.title} open={index === 0}><summary><span>{String(index + 1).padStart(2, "0")}</span>{item.title}</summary><p>{item.detail}</p></details>)}</div></div>
         <div className="truth-band"><div><span>WHAT IS COMPLETE</span><p>Architecture, application, offline adapters, safety controls, evaluation and automated tests.</p></div><div><span>WHAT IS NOT CLAIMED</span><p>No live AWS write, model call or production-telemetry validation was performed.</p></div><div><span>NEXT COMPANY STEP</span><p>Authorized, read-only pilot with one detector and analyst-adjudicated measurement.</p></div></div>
       </section>
 
-      <footer className="site-footer"><div><span className="brand-box">SC</span><p><strong>AI SOC Copilot</strong><small>Security-first cloud triage portfolio project</small></p></div><p>Synthetic public demonstration · Human review required · No autonomous execution</p><a href="#top">Back to top ↑</a></footer>
+      <footer className="site-footer"><div><span className="brand-box">SC</span><p><strong>AI SOC Copilot</strong><small>Security-first cloud triage engineering project</small></p></div><p>Synthetic public demonstration · Human review required · No autonomous execution</p><a href="#top">Back to top ↑</a></footer>
     </main>
   );
 }

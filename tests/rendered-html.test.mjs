@@ -21,12 +21,14 @@ test("renders the complete public portfolio experience", async () => {
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
 
   const html = await response.text();
-  assert.match(html, /<title>AI SOC Copilot — Security Engineering Case Study<\/title>/i);
+  assert.match(html, /<title>AI SOC Copilot — Security Engineering Project<\/title>/i);
   assert.match(html, /I built an AI SOC copilot/);
   assert.match(html, /Launch guided investigation/);
   assert.match(html, /AI IS NOT ALLOWED TO/);
   assert.match(html, /KNOWN MISS · EVAL-25/);
   assert.match(html, /Synthetic telemetry only/);
+  assert.match(html, /PROJECT DOCUMENTATION/);
+  assert.match(html, /Design decisions and operating boundaries/);
   assert.doesNotMatch(html, /react-loading-skeleton|Your site is taking shape/);
 });
 
