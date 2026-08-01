@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "1.0",
+  "caseId": "REALISTIC-SYNTH-001",
+  "title": "Cloud identity compromise",
+  "description": "Successful console access from a high-confidence malicious IP is followed by credential creation and administrator policy attachment.",
+  "events": [
+    {
+      "id": "gd-001",
+      "timestamp": "2026-07-18T14:05:00Z",
+      "source": "GuardDuty",
+      "eventName": "UnauthorizedAccess:IAMUser/ConsoleLogin",
+      "summary": "GuardDuty-style finding for unusual IAM console access",
+      "remoteIp": "203.0.113.50",
+      "principal": "finance-automation",
+      "severity": 8.2
+    },
+    {
+      "id": "ct-001",
+      "timestamp": "2026-07-18T13:58:11Z",
+      "source": "CloudTrail",
+      "eventName": "ConsoleLogin",
+      "summary": "ConsoleLogin result Success",
+      "remoteIp": "203.0.113.50",
+      "principal": "finance-automation"
+    },
+    {
+      "id": "ct-002",
+      "timestamp": "2026-07-18T14:03:49Z",
+      "source": "CloudTrail",
+      "eventName": "CreateAccessKey",
+      "summary": "New access key created for finance-automation",
+      "remoteIp": "203.0.113.50",
+      "principal": "finance-automation",
+      "resource": "IAM user finance-automation"
+    },
+    {
+      "id": "ct-003",
+      "timestamp": "2026-07-18T14:04:32Z",
+      "source": "CloudTrail",
+      "eventName": "AttachUserPolicy",
+      "summary": "AdministratorAccess attached to finance-automation",
+      "remoteIp": "203.0.113.50",
+      "principal": "finance-automation",
+      "resource": "AdministratorAccess"
+    },
+    {
+      "id": "vpc-001",
+      "timestamp": "2026-07-18T14:04:51Z",
+      "source": "VPC Flow Logs",
+      "eventName": "NetworkFlow",
+      "summary": "Accepted HTTPS flow to public application load balancer",
+      "remoteIp": "203.0.113.50",
+      "resource": "alb/public-app",
+      "action": "ACCEPT",
+      "destinationPort": 443
+    },
+    {
+      "id": "ti-001",
+      "timestamp": "2026-07-18T14:04:58Z",
+      "source": "Threat Intel",
+      "eventName": "IpReputation",
+      "summary": "Synthetic high-confidence malicious infrastructure verdict",
+      "remoteIp": "203.0.113.50",
+      "verdict": "malicious",
+      "confidence": 0.96
+    }
+  ]
+}

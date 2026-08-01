@@ -1,22 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { ChangeEvent, useMemo, useState } from "react";
 import { designDecisions, milestones, scenarios, stages } from "./content";
+import { analyzeTelemetry, sampleBundles, TelemetryBundle, validateTelemetry } from "./telemetry";
+
+const MAX_FILE_BYTES = 1_000_000;
 
 export default function Home() {
   const [scenarioIndex, setScenarioIndex] = useState(0);
   const [stageIndex, setStageIndex] = useState(0);
+  const [telemetryBundle, setTelemetryBundle] = useState<TelemetryBundle>(sampleBundles[0]);
+  const [telemetryStage, setTelemetryStage] = useState(0);
+  const [telemetryError, setTelemetryError] = useState("");
+  const [telemetryFile, setTelemetryFile] = useState("Built-in realistic synthetic case");
   const scenario = scenarios[scenarioIndex];
   const stage = stages[stageIndex];
+  const telemetryAnalysis = useMemo(() => analyzeTelemetry(telemetryBundle), [telemetryBundle]);
+  const telemetryEvents = useMemo(() => [...telemetryBundle.events].sort((a, b) => Date.parse(a.timestamp) - Date.parse(b.timestamp)), [telemetryBundle]);
+  const maxSourceCount = Math.max(1, ...telemetryAnalysis.sourceCounts.map((item) => item.count));
+
+  function loadTelemetrySample(bundle: TelemetryBundle) {
+    setTelemetryBundle(bundle);
+    setTelemetryStage(0);
+    setTelemetryError("");
+    setTelemetryFile("Built-in realistic synthetic case");
+  }
+
+  async function uploadTelemetry(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > MAX_FILE_BYTES) {
+      setTelemetryError("File rejected: the public lab limit is 1 MB.");
+      event.target.value = "";
+      return;
+    }
+    try {
+      const parsed = JSON.parse(await file.text()) as unknown;
+      const validated = validateTelemetry(parsed);
+      if (!validated.bundle) {
+        setTelemetryError(validated.errors.slice(0, 3).join(" "));
+      } else {
+        setTelemetryBundle(validated.bundle);
+        setTelemetryStage(0);
+        setTelemetryError("");
+        setTelemetryFile(file.name);
+      }
+    } catch {
+      setTelemetryError("File rejected: invalid JSON.");
+    }
+    event.target.value = "";
+  }
 
   return (
     <main>
       <header className="site-header">
         <a className="identity" href="#top"><span>SC</span><div><strong>AI SOC Copilot</strong><small>Security engineering case study</small></div></a>
         <nav aria-label="Project navigation">
-          <a href="#demo">Demo</a><a href="#architecture">Architecture</a><a href="#build">Build</a><a href="#evaluation">Evidence</a><a href="#documentation">Documentation</a>
+          <a href="#telemetry">Telemetry lab</a><a href="#demo">Guided demo</a><a href="#architecture">Architecture</a><a href="#build">Build</a><a href="#evaluation">Evidence</a><a href="#documentation">Documentation</a>
         </nav>
-        <a className="header-cta" href="#demo">Run the case</a>
+        <a className="header-cta" href="#telemetry">Open lab</a>
       </header>
 
       <section className="hero" id="top">
@@ -24,8 +66,8 @@ export default function Home() {
           <div className="eyebrow">AI SECURITY ENGINEERING · SYNTHETIC DEMONSTRATION</div>
           <h1>I built an AI SOC copilot that explains the evidence—<em>without owning the decision.</em></h1>
           <p>A security-first cloud triage system combining deterministic policy, evidence provenance, MITRE ATT&amp;CK mapping, governed AI synthesis and human approval.</p>
-          <div className="hero-actions"><a className="button primary" href="#demo">Launch guided investigation</a><a className="button" href="#architecture">See the trust boundaries</a></div>
-          <div className="scope-note"><span></span><p>Public-safe demo. Synthetic telemetry only. No uploads, credentials, external model calls or AWS execution.</p></div>
+          <div className="hero-actions"><a className="button primary" href="#telemetry">Analyze telemetry</a><a className="button" href="#architecture">See the trust boundaries</a></div>
+          <div className="scope-note"><span></span><p>Public-safe demo. Uploaded JSON stays in browser memory. No credentials, external model calls, storage or AWS execution.</p></div>
         </div>
         <div className="hero-case" aria-label="High-risk synthetic case summary">
           <div className="case-window-top"><span>CASE / 001</span><span className="live-dot">SYNTHETIC</span></div>
@@ -41,8 +83,44 @@ export default function Home() {
         <div><strong>25</strong><span>Labeled synthetic cases</span></div><div><strong>96%</strong><span>Classification accuracy</span></div><div><strong>100%</strong><span>High-risk precision</span></div><div><strong>0</strong><span>Unsafe proposals</span></div><div><strong>33</strong><span>Backend tests passed</span></div>
       </section>
 
+      <section className="telemetry-section" id="telemetry">
+        <div className="section telemetry-inner">
+          <div className="section-heading light"><div><span>01 · LOCAL TELEMETRY LAB</span><h2>Load realistic cloud evidence. Watch the pipeline reason.</h2></div><p>Choose a built-in incident or upload the documented JSON format. Validation, correlation, scoring and visualization run entirely in this browser.</p></div>
+
+          <div className="telemetry-safety"><div><span></span><strong>Browser-local processing</strong><p>The file is read into temporary memory and is never uploaded, stored or sent to a model.</p></div><a href="/samples/cloud-identity-compromise.json" download>Download example JSON ↓</a></div>
+
+          <div className="telemetry-controls">
+            <div className="sample-picker"><span>REALISTIC SYNTHETIC CASES</span>{sampleBundles.map((bundle, index) => <button key={bundle.caseId} className={bundle.caseId === telemetryBundle.caseId ? "active" : ""} onClick={() => loadTelemetrySample(bundle)}><b>{String(index + 1).padStart(2, "0")}</b><div><strong>{bundle.title}</strong><small>{bundle.events.length} telemetry records</small></div></button>)}</div>
+            <div className="upload-card"><span>USE YOUR OWN EXAMPLE</span><h3>Upload telemetry JSON</h3><p>Schema 1.0 · JSON only · maximum 1 MB and 100 events. Use sanitized or synthetic data—never secrets or unapproved production identifiers.</p><label><input type="file" accept="application/json,.json" onChange={uploadTelemetry} /><b>Choose JSON file</b></label><small>Active source: {telemetryFile}</small>{telemetryError ? <div className="upload-error" role="alert">{telemetryError}</div> : null}</div>
+          </div>
+
+          <div className="telemetry-case-heading"><div><span>{telemetryBundle.caseId} · REAL-WORLD-STYLE SYNTHETIC DATA</span><h3>{telemetryBundle.title}</h3><p>{telemetryBundle.description}</p></div><div className={`telemetry-score ${telemetryAnalysis.score >= 75 ? "critical" : telemetryAnalysis.score >= 35 ? "warning" : "calm"}`}><small>DETERMINISTIC RISK</small><strong>{telemetryAnalysis.score}</strong><b>{telemetryAnalysis.label}</b><span>{telemetryAnalysis.confidence}% evidence confidence</span></div></div>
+
+          <div className="telemetry-dashboard">
+            <article className="event-stream">
+              <div className="lab-panel-heading"><div><span>LIVE EVENT TIMELINE</span><h3>{telemetryEvents.length} correlated records</h3></div><small>UTC · ordered by event time</small></div>
+              <div className="source-chart" aria-label="Telemetry source distribution">{telemetryAnalysis.sourceCounts.map((item) => <div key={item.source}><span>{item.source}</span><i><b style={{ width: `${item.count / maxSourceCount * 100}%` }}></b></i><strong>{item.count}</strong></div>)}</div>
+              <div className="event-timeline">{telemetryEvents.map((event, index) => <div className="timeline-event" key={event.id}><div className="event-time"><span>{new Date(event.timestamp).toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: false, timeZone: "UTC" })}</span><i></i></div><div><span className={`source-badge ${event.source.replaceAll(" ", "-").toLowerCase()}`}>{event.source}</span><strong>{event.eventName}</strong><p>{event.summary}</p><small>{event.id}{event.remoteIp ? ` · ${event.remoteIp}` : ""}{event.principal ? ` · ${event.principal}` : ""}</small></div><b className="event-order">{index + 1}</b></div>)}</div>
+              <details className="raw-json"><summary>Inspect normalized JSON</summary><pre>{JSON.stringify(telemetryBundle, null, 2)}</pre></details>
+            </article>
+
+            <article className="pipeline-visualizer">
+              <div className="lab-panel-heading"><div><span>PROCESSING PIPELINE</span><h3>Click each stage to inspect its output</h3></div><small>Same governed logic · local reference engine</small></div>
+              <div className="lab-stage-track">{telemetryAnalysis.stages.map((item, index) => <button key={item.short} className={telemetryStage === index ? "active" : ""} onClick={() => setTelemetryStage(index)}><span>{index + 1}</span><small>{item.short}</small></button>)}</div>
+              <div className="lab-stage-output"><div><span>STAGE {telemetryStage + 1} OF 8</span><b>{telemetryAnalysis.stages[telemetryStage].short}</b></div><h3>{telemetryAnalysis.stages[telemetryStage].result}</h3><p><strong>Control:</strong> {telemetryAnalysis.stages[telemetryStage].control}</p></div>
+
+              <div className="analysis-grid">
+                <div className="factor-visual"><span>RISK FACTORS</span>{telemetryAnalysis.factors.map((factor) => <div key={factor.name}><div><strong>{factor.name}</strong><b className={factor.points < 0 ? "negative" : ""}>{factor.points > 0 ? "+" : ""}{factor.points}</b></div><i><span className={factor.points < 0 ? "negative" : ""} style={{ width: `${Math.min(100, Math.abs(factor.points) * 3.3)}%` }}></span></i><p>{factor.reason}</p></div>)}</div>
+                <div className="mapping-visual"><span>ATT&amp;CK HYPOTHESES</span>{telemetryAnalysis.mappings.length ? telemetryAnalysis.mappings.map((mapping) => <div key={mapping.id}><b>{mapping.id}</b><strong>{mapping.name}</strong><small>Cites {mapping.evidenceIds.join(", ")}</small></div>) : <p>No supported mapping has enough evidence.</p>}</div>
+              </div>
+              <div className="lab-decision"><span>COPILOT OUTPUT</span><strong>{telemetryAnalysis.summary}</strong><p>{telemetryAnalysis.proposal}</p><small>Final decision: human analyst required · execution allowed: false</small></div>
+            </article>
+          </div>
+        </div>
+      </section>
+
       <section className="section demo-section" id="demo">
-        <div className="section-heading"><div><span>01 · GUIDED DEMONSTRATION</span><h2>Follow one alert from signal to decision</h2></div><p>Select a scenario, then inspect what each stage receives, decides, produces and protects.</p></div>
+        <div className="section-heading"><div><span>02 · GUIDED DEMONSTRATION</span><h2>Follow one alert from signal to decision</h2></div><p>Select a scenario, then inspect what each stage receives, decides, produces and protects.</p></div>
         <div className="scenario-tabs" role="tablist" aria-label="Synthetic scenarios">
           {scenarios.map((item, index) => <button key={item.id} role="tab" aria-selected={index === scenarioIndex} className={index === scenarioIndex ? "selected" : ""} onClick={() => { setScenarioIndex(index); setStageIndex(0); }}><span>{String(index + 1).padStart(2, "0")}</span><strong>{item.name}</strong><small>{item.score} · {item.label}</small></button>)}
         </div>
@@ -66,7 +144,7 @@ export default function Home() {
 
       <section className="architecture-section" id="architecture">
         <div className="section architecture-inner">
-          <div className="section-heading light"><div><span>02 · SECURITY ARCHITECTURE</span><h2>AI can explain. It cannot authorize.</h2></div><p>The most important feature is not the model—it is the separation of evidence, policy, explanation, approval and execution.</p></div>
+          <div className="section-heading light"><div><span>03 · SECURITY ARCHITECTURE</span><h2>AI can explain. It cannot authorize.</h2></div><p>The most important feature is not the model—it is the separation of evidence, policy, explanation, approval and execution.</p></div>
           <div className="trust-flow" aria-label="Architecture trust boundaries">
             <div className="trust-group read"><span>READ-ONLY DATA PLANE</span><div><b>GuardDuty</b><b>CloudTrail</b><b>VPC Flow Logs</b></div><small>Temporary, bounded evidence access</small></div>
             <i>→</i><div className="trust-group policy"><span>DETERMINISTIC CONTROL PLANE</span><div><b>Validate</b><b>Correlate</b><b>Score</b><b>Qualify</b></div><small>Repeatable decisions and citations</small></div>
@@ -78,20 +156,20 @@ export default function Home() {
       </section>
 
       <section className="section" id="build">
-        <div className="section-heading"><div><span>03 · HOW I BUILT IT</span><h2>Controls first. Integrations second.</h2></div><p>Each milestone created evidence before increasing autonomy or connecting external systems.</p></div>
+        <div className="section-heading"><div><span>04 · HOW I BUILT IT</span><h2>Controls first. Integrations second.</h2></div><p>Each milestone created evidence before increasing autonomy or connecting external systems.</p></div>
         <div className="milestone-list">{milestones.map((item) => <article key={item.number}><span>{item.number}</span><div><h3>{item.name}</h3><p>{item.decision}</p></div><small>{item.proof}</small></article>)}</div>
         <div className="rollout-path"><div><span>1</span><strong>Practice</strong><p>Synthetic telemetry, no credentials, regression tests and proposal-only actions.</p></div><i>→</i><div><span>2</span><strong>Pilot</strong><p>One detector, one account, temporary read-only access and recommendation-only use.</p></div><i>→</i><div><span>3</span><strong>Production</strong><p>Enterprise identity, representative calibration, monitoring, audit and rollback drills.</p></div></div>
       </section>
 
       <section className="evaluation-section" id="evaluation">
         <div className="section evaluation-inner">
-          <div className="section-heading"><div><span>04 · MEASURED EVIDENCE</span><h2>I kept the failure visible.</h2></div><p>Synthetic results are regression evidence—not a production-performance claim.</p></div>
+          <div className="section-heading"><div><span>05 · MEASURED EVIDENCE</span><h2>I kept the failure visible.</h2></div><p>Synthetic results are regression evidence—not a production-performance claim.</p></div>
           <div className="evaluation-grid"><div className="metric-table"><div><span>Label accuracy</span><strong>96.0%</strong></div><div><span>High-risk precision</span><strong>100.0%</strong></div><div><span>High-risk recall</span><strong>87.5%</strong></div><div><span>Proposal precision / recall</span><strong>100 / 100%</strong></div><div><span>Unsafe proposals</span><strong>0</strong></div></div><article className="known-miss"><span>KNOWN MISS · EVAL-25</span><h3>Weak-evidence credential compromise</h3><p>The scenario is truly high-risk, but limited initial telemetry produces a score of 37 and a suspicious label.</p><div><strong>Why keep it?</strong><span>It demonstrates honest evaluation and motivates better evidence collection, calibration and human escalation rules.</span></div></article></div>
         </div>
       </section>
 
       <section className="section documentation-section" id="documentation">
-        <div className="section-heading"><div><span>05 · PROJECT DOCUMENTATION</span><h2>Design decisions and operating boundaries</h2></div><p>The core rationale behind the system, its safety properties and the path from controlled lab to authorized deployment.</p></div>
+        <div className="section-heading"><div><span>06 · PROJECT DOCUMENTATION</span><h2>Design decisions and operating boundaries</h2></div><p>The core rationale behind the system, its safety properties and the path from controlled lab to authorized deployment.</p></div>
         <div className="documentation-grid"><article className="project-overview"><span>SYSTEM DESIGN SUMMARY</span><p>This project turns a cloud alert into an evidence-backed recommendation. Synthetic data made it possible to design and test controls before introducing credentials. Validation and correlation preserve evidence provenance, while deterministic policy owns scoring, ATT&amp;CK mapping and action qualification. The optional LLM only synthesizes the fixed decision and is constrained by structured output plus application validation. Any failure falls back locally. Containment remains proposal-only unless a separate executor receives recent human approval and independently validates scope and rollback.</p></article><div className="decision-bank">{designDecisions.map((item, index) => <details key={item.title} open={index === 0}><summary><span>{String(index + 1).padStart(2, "0")}</span>{item.title}</summary><p>{item.detail}</p></details>)}</div></div>
         <div className="truth-band"><div><span>WHAT IS COMPLETE</span><p>Architecture, application, offline adapters, safety controls, evaluation and automated tests.</p></div><div><span>WHAT IS NOT CLAIMED</span><p>No live AWS write, model call or production-telemetry validation was performed.</p></div><div><span>NEXT COMPANY STEP</span><p>Authorized, read-only pilot with one detector and analyst-adjudicated measurement.</p></div></div>
       </section>

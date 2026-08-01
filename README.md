@@ -2,7 +2,16 @@
 
 A public-safe technical demonstration of the Agentic AI SOC Copilot project.
 
-The site teaches how a cloud security alert moves through validation, evidence correlation, deterministic scoring, ATT&CK mapping, governed AI explanation, bounded action proposal, and human approval. Its four interactive scenarios use synthetic telemetry only. The public build has no upload surface, credentials, external model calls, or AWS execution.
+The site teaches how a cloud security alert moves through validation, evidence correlation, deterministic scoring, ATT&CK mapping, governed AI explanation, bounded action proposal, and human approval. It includes four guided cases and a browser-local Telemetry Lab with three realistic synthetic bundles.
+
+The lab accepts a documented JSON format up to 1 MB and 100 records. Files are parsed in temporary browser memory and are never uploaded or stored. The public build has no credentials, external model calls, or AWS execution.
+
+## Telemetry Lab
+
+- Load cloud identity compromise, reconnaissance, or approved-maintenance evidence.
+- Upload sanitized or synthetic GuardDuty-, CloudTrail-, VPC Flow Logs-, and threat-intelligence-style records.
+- Inspect the live event timeline, source distribution, deterministic risk factors, ATT&CK hypotheses, eight processing stages, and proposal outcome.
+- Download `public/samples/cloud-identity-compromise.json` as a working schema example.
 
 ## Run locally
 
@@ -22,7 +31,7 @@ npm audit --omit=dev
 ## Project walkthrough
 
 1. Start with the problem statement and safety scope in the hero.
-2. Run the IAM compromise scenario through all eight stages.
-3. Show that policy owns the decision and AI cannot authorize.
-4. Explain the Practice → Pilot → Production path.
-5. Close with the measured evidence, known miss, design decisions, and current limitations.
+2. Load a Telemetry Lab case and inspect its event timeline and processing stages.
+3. Run the guided IAM compromise scenario through all eight stages.
+4. Show that policy owns the decision and AI cannot authorize.
+5. Explain the Practice → Pilot → Production path and measured limitations.

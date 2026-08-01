@@ -15,7 +15,7 @@ async function render() {
   );
 }
 
-test("renders the complete public portfolio experience", async () => {
+test("renders the complete public project experience", async () => {
   const response = await render();
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^text\/html\b/i);
@@ -23,10 +23,13 @@ test("renders the complete public portfolio experience", async () => {
   const html = await response.text();
   assert.match(html, /<title>AI SOC Copilot — Security Engineering Project<\/title>/i);
   assert.match(html, /I built an AI SOC copilot/);
-  assert.match(html, /Launch guided investigation/);
+  assert.match(html, /Analyze telemetry/);
+  assert.match(html, /LOCAL TELEMETRY LAB/);
+  assert.match(html, /Upload telemetry JSON/);
+  assert.match(html, /Browser-local processing/);
   assert.match(html, /AI IS NOT ALLOWED TO/);
   assert.match(html, /KNOWN MISS · EVAL-25/);
-  assert.match(html, /Synthetic telemetry only/);
+  assert.match(html, /REAL-WORLD-STYLE SYNTHETIC DATA/);
   assert.match(html, /PROJECT DOCUMENTATION/);
   assert.match(html, /Design decisions and operating boundaries/);
   assert.doesNotMatch(html, /react-loading-skeleton|Your site is taking shape/);
@@ -42,13 +45,18 @@ test("applies browser security boundaries", async () => {
 });
 
 test("keeps the teaching model complete and public-safe", async () => {
-  const [content, page] = await Promise.all([
+  const [content, page, telemetry] = await Promise.all([
     readFile(new URL("app/content.ts", root), "utf8"),
     readFile(new URL("app/page.tsx", root), "utf8"),
+    readFile(new URL("app/telemetry.ts", root), "utf8"),
   ]);
   assert.equal((content.match(/short: "/g) ?? []).length, 8);
   assert.equal((content.match(/id: "/g) ?? []).length, 4);
-  assert.match(page, /No uploads, credentials, external model calls or AWS execution/);
+  assert.match(page, /Uploaded JSON stays in browser memory/);
+  assert.match(page, /MAX_FILE_BYTES = 1_000_000/);
+  assert.match(telemetry, /A public demo bundle may contain at most 100 events/);
+  assert.match(telemetry, /Deterministic weights · LLM cannot modify/);
+  assert.equal((telemetry.match(/caseId: "REALISTIC-SYNTH-/g) ?? []).length, 3);
   assert.match(content, /Human accountability · separate executor/);
   assert.match(page, /No live AWS write, model call or production-telemetry validation/);
 });
