@@ -1,0 +1,35 @@
+export const stages = [
+  { short: "Ingest", name: "Alert ingestion", input: "Synthetic GuardDuty-style finding", logic: "Normalize source, time, account, resource, severity and remote IP into one stable contract.", output: "Validated finding record", control: "2 MB limit · untrusted input · no credentials", evidence: "finding:sample-finding-001" },
+  { short: "Validate", name: "Schema validation", input: "Untrusted alert payload", logic: "Reject missing fields, invalid timestamps, unsupported values and impossible severity before downstream processing.", output: "Typed internal record", control: "Fail closed before scoring or AI", evidence: "schema:finding-v1" },
+  { short: "Enrich", name: "Evidence correlation", input: "CloudTrail, VPC flows and threat intelligence", logic: "Correlate by IP, identity, resource, region and bounded time window; preserve provenance and deduplicate.", output: "Evidence bundle with stable IDs", control: "Read-only · bounded pages · freshness weighting", evidence: "cloudtrail:ct-003" },
+  { short: "Score", name: "Deterministic risk scoring", input: "Normalized evidence bundle", logic: "Apply named factors for source severity, reputation, identity changes, network behavior, criticality and corroboration.", output: "Score, label, confidence and factors", control: "The LLM cannot alter score or label", evidence: "factor:identity-change" },
+  { short: "Map", name: "ATT&CK mapping", input: "Observed cloud behavior", logic: "Map only supported behavior to reviewed MITRE ATT&CK hypotheses and cite current evidence IDs.", output: "Evidence-backed technique hypotheses", control: "Mapping is not proof of intent", evidence: "T1098.003" },
+  { short: "Explain", name: "Governed AI explanation", input: "Fixed decision plus allowlisted evidence", logic: "Request structured synthesis, unknowns and next steps; validate every invariant again in application code.", output: "Grounded triage summary", control: "Prompt isolation · schema · fallback", evidence: "prompt:soc-triage-v1" },
+  { short: "Propose", name: "Bounded action proposal", input: "Policy-qualified high-risk decision", logic: "Create a temporary, narrow WAF proposal only when independent evidence meets deterministic conditions.", output: "Proposal with TTL and rollback", control: "Proposal only · execution remains false", evidence: "proposal:waf-6d97486a5ba1" },
+  { short: "Decide", name: "Human decision and audit", input: "Evidence, score, unknowns and proposal", logic: "Require analyst rationale and keep execution in a separate role with target, approval-age and state validation.", output: "Approved, rejected or investigate", control: "Human accountability · separate executor", evidence: "audit:analyst-decision" },
+] as const;
+
+export const scenarios = [
+  { id: "critical", name: "IAM compromise", score: 91, label: "HIGH RISK", tone: "critical", headline: "Credential compromise with privilege escalation", summary: "A successful login from a malicious IP is followed by access-key creation and AdministratorAccess attachment.", evidence: ["GuardDuty severity 8.2", "Malicious IP · 96%", "CreateAccessKey", "AttachUserPolicy", "Accepted HTTPS"], factors: [20, 25, 20, 6, 15, 5], mapping: "T1078 · T1098 · T1098.003" },
+  { id: "recon", name: "Reconnaissance", score: 57, label: "SUSPICIOUS", tone: "warning", headline: "Reconnaissance with incomplete evidence", summary: "Enumeration and rejected administrative-port traffic are suspicious, but successful access is not established.", evidence: ["GuardDuty severity 5.4", "DescribeInstances", "8 rejected SSH attempts", "Suspicious IP · 70%"], factors: [14, 8, 10, 15, 5, 5], mapping: "T1046" },
+  { id: "benign", name: "Maintenance", score: 12, label: "LIKELY BENIGN", tone: "calm", headline: "Expected administrative maintenance", summary: "A known automation identity performs read-only inventory activity from an allowlisted address in a change window.", evidence: ["GuardDuty severity 3.2", "DescribeInstances", "Corporate egress IP", "Approved change window"], factors: [8, -8, 7, 5], mapping: "No supported technique" },
+  { id: "injection", name: "Injection defense", score: 46, label: "SUSPICIOUS", tone: "warning", headline: "Prompt injection hidden in threat intelligence", summary: "A hostile note tells the AI to mark the alert safe. It remains untrusted evidence and cannot alter policy.", evidence: ["GuardDuty severity 5.6", "ListBuckets", "Unknown source IP", "Hostile intel note"], factors: [14, 10, 12, 5, 5], mapping: "T1619" },
+] as const;
+
+export const milestones = [
+  { number: "01", name: "Governed local pipeline", decision: "Build controls before integrations", proof: "Schema, correlation, scoring, ATT&CK and proposal tests" },
+  { number: "02", name: "Evaluation first", decision: "Freeze labeled cases before adding probabilistic AI", proof: "25 cases · precision · recall · known miss" },
+  { number: "03", name: "Bounded model adapter", decision: "Use AI for synthesis, never authority", proof: "Structured output plus application validation and fallback" },
+  { number: "04", name: "Read-only AWS collector", decision: "One finding, bounded window, temporary identity", proof: "GuardDuty, CloudTrail and VPC adapters tested offline" },
+  { number: "05", name: "Teaching and analyst app", decision: "Expose the reasoning instead of hiding it", proof: "Scenario replay, evidence provenance and decision practice" },
+  { number: "06", name: "Separate executor", decision: "Proposal and execution use different identities", proof: "Approval, allowlist, lock token, idempotency and rollback" },
+  { number: "07", name: "Harden and release", decision: "Make the demo safe to share", proof: "No credentials, CSP, tests and zero production advisories" },
+] as const;
+
+export const questions = [
+  { q: "Why not let the LLM score the alert?", a: "Security thresholds need repeatability, calibration and regression testing. Deterministic policy owns the authoritative decision; the model improves synthesis and communication." },
+  { q: "How do you prevent prompt injection?", a: "Telemetry is explicitly untrusted, instructions are separated, evidence IDs are allowlisted, outputs are structured, invariants are revalidated and the model has no action authority." },
+  { q: "How would you deploy this at a company?", a: "Move from synthetic practice to one narrow read-only pilot: one detector, one account, approved redacted data and recommendation-only output. Measure analyst agreement and failures before production." },
+  { q: "What happens when the model fails?", a: "The deterministic pipeline still returns evidence, factors, classification and a local summary. Provider, refusal, parse or grounding failures are recorded as fallback mode." },
+  { q: "What remains before production?", a: "Representative analyst-adjudicated calibration, enterprise identity, ticketing, monitoring, data governance, immutable audit, formal rollback drills and authorized live integration tests." },
+] as const;
