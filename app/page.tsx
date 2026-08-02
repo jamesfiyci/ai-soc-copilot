@@ -108,7 +108,7 @@ export default function Home() {
       <section className="hero" id="top">
         <div className="hero-copy">
           <div className="eyebrow">AI SECURITY ENGINEERING · SYNTHETIC DEMONSTRATION</div>
-          <h1>I built an AI SOC copilot that explains the evidence—<em>without owning the decision.</em></h1>
+          <h1>AI SOC Copilot that explains the evidence—<em>without owning the decision.</em></h1>
           <p>A security-first cloud triage system combining deterministic policy, evidence provenance, MITRE ATT&amp;CK mapping, governed AI synthesis and human approval.</p>
           <div className="hero-actions"><a className="button primary" href="#explainer">Watch how it works</a><a className="button" href="#telemetry">Analyze telemetry</a></div>
           <div className="scope-note"><span></span><p>Public-safe demo. Uploaded JSON stays in browser memory. No credentials, external model calls, storage or AWS execution.</p></div>
@@ -241,7 +241,7 @@ export default function Home() {
       </section>
 
       <section className="section" id="build">
-        <div className="section-heading"><div><span>05 · HOW I BUILT IT</span><h2>Controls first. Integrations second.</h2></div><p>Each milestone created evidence before increasing autonomy or connecting external systems.</p></div>
+        <div className="section-heading"><div><span>05 · BUILD MILESTONES</span><h2>Controls first. Integrations second.</h2></div><p>Each milestone created evidence before increasing autonomy or connecting external systems.</p></div>
         <div className="milestone-list">{milestones.map((item) => <article key={item.number}><span>{item.number}</span><div><h3>{item.name}</h3><p>{item.decision}</p></div><small>{item.proof}</small></article>)}</div>
         <div className="rollout-path"><div><span>1</span><strong>Practice</strong><p>Synthetic telemetry, no credentials, regression tests and proposal-only actions.</p></div><i>→</i><div><span>2</span><strong>Pilot</strong><p>One detector, one account, temporary read-only access and recommendation-only use.</p></div><i>→</i><div><span>3</span><strong>Production</strong><p>Enterprise identity, representative calibration, monitoring, audit and rollback drills.</p></div></div>
       </section>

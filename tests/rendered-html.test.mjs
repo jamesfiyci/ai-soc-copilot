@@ -22,7 +22,7 @@ test("renders the complete public project experience", async () => {
 
   const html = await response.text();
   assert.match(html, /<title>AI SOC Copilot — Security Engineering Project<\/title>/i);
-  assert.match(html, /I built an AI SOC copilot/);
+  assert.match(html, /AI SOC Copilot that explains the evidence/);
   assert.match(html, /Watch how it works/);
   assert.match(html, /VISUAL EXPLAINER/);
   assert.match(html, /See the complete copilot process in two minutes/);
