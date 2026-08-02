@@ -27,6 +27,14 @@ npm install
 npm run dev
 ```
 
+## Publish with GitHub Pages
+
+The repository includes a separate static build for GitHub Pages. Every push to `main` builds and deploys the app through GitHub Actions.
+
+```bash
+npm run build:pages
+```
+
 ## Verify
 
 ```bash

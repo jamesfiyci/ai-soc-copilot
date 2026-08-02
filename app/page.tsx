@@ -172,7 +172,7 @@ export default function Home() {
         <div className="section telemetry-inner">
           <div className="section-heading light"><div><span>02 · LOCAL TELEMETRY LAB</span><h2>Load realistic cloud evidence. Watch the pipeline reason.</h2></div><p>Choose a built-in incident or upload the documented JSON format. Validation, correlation, scoring and visualization run entirely in this browser.</p></div>
 
-          <div className="telemetry-safety"><div><span></span><strong>Browser-local processing</strong><p>The file is read into temporary memory and is never uploaded, stored or sent to a model.</p></div><a href="/samples/cloud-identity-compromise.json" download>Download example JSON ↓</a></div>
+          <div className="telemetry-safety"><div><span></span><strong>Browser-local processing</strong><p>The file is read into temporary memory and is never uploaded, stored or sent to a model.</p></div><a href="samples/cloud-identity-compromise.json" download>Download example JSON ↓</a></div>
 
           <div className="telemetry-controls">
             <div className="sample-picker"><span>REALISTIC SYNTHETIC CASES</span>{sampleBundles.map((bundle, index) => <button key={bundle.caseId} className={bundle.caseId === telemetryBundle.caseId ? "active" : ""} onClick={() => loadTelemetrySample(bundle)}><b>{String(index + 1).padStart(2, "0")}</b><div><strong>{bundle.title}</strong><small>{bundle.events.length} telemetry records</small></div></button>)}</div>
