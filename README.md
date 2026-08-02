@@ -2,6 +2,8 @@
 
 A public-safe technical demonstration of the Agentic AI SOC Copilot project.
 
+**Live app:** https://jamesfiyci.github.io/ai-soc-copilot/
+
 The site teaches how a cloud security alert moves through validation, evidence correlation, deterministic scoring, ATT&CK mapping, governed AI explanation, bounded action proposal, and human approval. It includes a two-minute visual explainer, four guided cases, and a browser-local Telemetry Lab with three realistic synthetic bundles.
 
 ## Visual explainer
