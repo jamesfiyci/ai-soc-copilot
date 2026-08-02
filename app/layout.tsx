@@ -12,7 +12,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const protocol = requestHeaders.get("x-forwarded-proto") ?? (host.startsWith("localhost") ? "http" : "https");
   const metadataBase = new URL(`${protocol}://${host}`);
   const title = "AI SOC Copilot — Security Engineering Project";
-  const description = "A browser-local telemetry lab and technical demonstration of evidence-grounded cloud triage, governed AI and human approval.";
+  const description = "A visual process explainer and browser-local telemetry lab for evidence-grounded cloud triage, governed AI and human approval.";
   return {
     metadataBase,
     title,

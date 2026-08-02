@@ -23,7 +23,10 @@ test("renders the complete public project experience", async () => {
   const html = await response.text();
   assert.match(html, /<title>AI SOC Copilot — Security Engineering Project<\/title>/i);
   assert.match(html, /I built an AI SOC copilot/);
-  assert.match(html, /Analyze telemetry/);
+  assert.match(html, /Watch how it works/);
+  assert.match(html, /VISUAL EXPLAINER/);
+  assert.match(html, /See the complete copilot process in two minutes/);
+  assert.match(html, /Read the complete transcript/);
   assert.match(html, /LOCAL TELEMETRY LAB/);
   assert.match(html, /Upload telemetry JSON/);
   assert.match(html, /Browser-local processing/);
@@ -45,10 +48,11 @@ test("applies browser security boundaries", async () => {
 });
 
 test("keeps the teaching model complete and public-safe", async () => {
-  const [content, page, telemetry] = await Promise.all([
+  const [content, page, telemetry, explainer] = await Promise.all([
     readFile(new URL("app/content.ts", root), "utf8"),
     readFile(new URL("app/page.tsx", root), "utf8"),
     readFile(new URL("app/telemetry.ts", root), "utf8"),
+    readFile(new URL("app/explainer.ts", root), "utf8"),
   ]);
   assert.equal((content.match(/short: "/g) ?? []).length, 8);
   assert.equal((content.match(/id: "/g) ?? []).length, 4);
@@ -57,6 +61,9 @@ test("keeps the teaching model complete and public-safe", async () => {
   assert.match(telemetry, /A public demo bundle may contain at most 100 events/);
   assert.match(telemetry, /Deterministic weights · LLM cannot modify/);
   assert.equal((telemetry.match(/caseId: "REALISTIC-SYNTH-/g) ?? []).length, 3);
+  assert.equal((explainer.match(/short: "/g) ?? []).length, 9);
+  assert.match(explainer, /The governed decision loop/);
+  assert.match(page, /speechSynthesis/);
   assert.match(content, /Human accountability · separate executor/);
   assert.match(page, /No live AWS write, model call or production-telemetry validation/);
 });

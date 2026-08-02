@@ -2,7 +2,14 @@
 
 A public-safe technical demonstration of the Agentic AI SOC Copilot project.
 
-The site teaches how a cloud security alert moves through validation, evidence correlation, deterministic scoring, ATT&CK mapping, governed AI explanation, bounded action proposal, and human approval. It includes four guided cases and a browser-local Telemetry Lab with three realistic synthetic bundles.
+The site teaches how a cloud security alert moves through validation, evidence correlation, deterministic scoring, ATT&CK mapping, governed AI explanation, bounded action proposal, and human approval. It includes a two-minute visual explainer, four guided cases, and a browser-local Telemetry Lab with three realistic synthetic bundles.
+
+## Visual explainer
+
+- Nine chapters cover the system overview and all eight pipeline stages.
+- Play, pause, restart, chapter navigation, and timeline scrubbing are built in.
+- Closed captions are always visible and the complete transcript is expandable.
+- Optional browser narration is disabled by default and requires no external service.
 
 The lab accepts a documented JSON format up to 1 MB and 100 records. Files are parsed in temporary browser memory and are never uploaded or stored. The public build has no credentials, external model calls, or AWS execution.
 
@@ -31,7 +38,7 @@ npm audit --omit=dev
 ## Project walkthrough
 
 1. Start with the problem statement and safety scope in the hero.
-2. Load a Telemetry Lab case and inspect its event timeline and processing stages.
-3. Run the guided IAM compromise scenario through all eight stages.
-4. Show that policy owns the decision and AI cannot authorize.
-5. Explain the Practice → Pilot → Production path and measured limitations.
+2. Play the Visual Explainer or select its individual chapters.
+3. Load a Telemetry Lab case and inspect its event timeline and processing stages.
+4. Run the guided IAM compromise scenario through all eight stages.
+5. Show that policy owns the decision and AI cannot authorize, then explain the measured limitations.
